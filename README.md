@@ -57,11 +57,12 @@ Minecraft key is explicitly included in this list. Entities not listed award no
 points; there is no default value. Harmless slimes of the smallest size do not
 count despite their entity type.
 
-The default list contains the actual monsters available in the targeted Paper API:
+The default list for Paper 26.4 includes the Frostbite, a new zombie variant
+worth 12 base points.
 
 `blaze`, `bogged`, `breeze`, `cave_spider`, `creaking`, `creeper`, `drowned`,
-`elder_guardian`, `ender_dragon`, `enderman`, `endermite`, `evoker`, `ghast`,
-`guardian`, `hoglin`, `husk`, `illusioner`, `magma_cube`, `parched`,
+`elder_guardian`, `ender_dragon`, `enderman`, `endermite`, `evoker`, `frostbite`,
+`ghast`, `guardian`, `hoglin`, `husk`, `illusioner`, `magma_cube`, `parched`,
 `phantom`, `piglin`, `piglin_brute`, `pillager`, `ravager`, `shulker`,
 `silverfish`, `skeleton`, `slime`, `spider`, `stray`, `vex`, `vindicator`,
 `warden`, `witch`, `wither`, `wither_skeleton`, `zoglin`, `zombie`,
@@ -174,11 +175,12 @@ zufügen kann und ihr Minecraft-Key ausdrücklich in dieser Liste steht. Nicht
 gelistete Entities geben keine Punkte; es existiert kein Defaultwert. Harmlose
 Slimes der kleinsten Größe werden trotz ihres Entity-Typs nicht gewertet.
 
-Die Standardliste umfasst die in der Zielversion von Paper vorhandenen echten Monster:
+Die Standardliste für Paper 26.4 enthält den Frostbite, eine neue Zombievariante
+mit 12 Basispunkten.
 
 `blaze`, `bogged`, `breeze`, `cave_spider`, `creaking`, `creeper`, `drowned`,
-`elder_guardian`, `ender_dragon`, `enderman`, `endermite`, `evoker`, `ghast`,
-`guardian`, `hoglin`, `husk`, `illusioner`, `magma_cube`, `parched`,
+`elder_guardian`, `ender_dragon`, `enderman`, `endermite`, `evoker`, `frostbite`,
+`ghast`, `guardian`, `hoglin`, `husk`, `illusioner`, `magma_cube`, `parched`,
 `phantom`, `piglin`, `piglin_brute`, `pillager`, `ravager`, `shulker`,
 `silverfish`, `skeleton`, `slime`, `spider`, `stray`, `vex`, `vindicator`,
 `warden`, `witch`, `wither`, `wither_skeleton`, `zoglin`, `zombie`,

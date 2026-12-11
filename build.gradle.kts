@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "de.airgalaxie"
-version = "2.2.0-SNAPSHOT"
+version = "2.3.0"
 
 repositories {
     mavenCentral()
