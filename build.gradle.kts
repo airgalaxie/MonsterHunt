@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "de.airgalaxie"
-version = "2.3.0"
+version = libs.versions.monsterhunt.get()
 
 repositories {
     mavenCentral()
