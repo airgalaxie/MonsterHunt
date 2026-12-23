@@ -21,6 +21,15 @@ public final class Messages {
         audience.sendMessage(miniMessage.deserialize(prefix + message, placeholders));
     }
 
+    Component format(String key, TagResolver... placeholders) {
+        return formatOr(key, key, placeholders);
+    }
+
+    Component formatOr(String key, String fallback, TagResolver... placeholders) {
+        String template = config.getString("messages." + key, config.getString("messages." + fallback, ""));
+        return miniMessage.deserialize(template, placeholders);
+    }
+
     Component bossBar(TagResolver... placeholders) {
         String template = config.getString("messages.lead-bossbar", config.getString("messages.lead", "<player> <points>"));
         return miniMessage.deserialize(template, placeholders);

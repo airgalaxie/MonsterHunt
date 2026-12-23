@@ -18,6 +18,7 @@ public final class HuntService {
     private final Messages messages;
     private final HighScoreStore highScores;
     private final RewardService rewards;
+    private final ResultAnnouncementService results;
     private final ReconnectStore reconnects;
     private final DatabaseStorage storage;
     private final Map<UUID, HuntSession> sessions = new HashMap<>();
@@ -31,6 +32,8 @@ public final class HuntService {
         this.highScores = highScores;
         this.storage = storage;
         this.rewards = new RewardService(plugin);
+        this.results = new ResultAnnouncementService(
+                ResultAnnouncementSettings.read(plugin.getConfig(), plugin.getLogger()::warning), messages, storage::lastName);
         this.reconnects = new ReconnectStore(plugin, storage);
         reload();
     }
@@ -126,52 +129,44 @@ public final class HuntService {
     public void stop(HuntSession session, World world, boolean rewardPlayers) {
         if (session.state() == HuntState.IDLE) return;
         plugin.announcements().clear(session.worldId());
-        if (rewardPlayers && session.state() == HuntState.RUNNING) {
-            Map<UUID, Integer> offlineRewards = new HashMap<>();
+        boolean completed = rewardPlayers && session.state() == HuntState.RUNNING;
+        Map<UUID, Integer> offlineRewards = new HashMap<>();
+        Map<UUID, String> names = new HashMap<>();
+        List<RewardService.Result> winners = List.of();
+        if (completed || (session.state() == HuntState.RUNNING && session.databaseId() > 0)) {
             Map<UUID, Integer> placements = new HashMap<>();
-            Map<UUID, String> names = new HashMap<>();
-            Map<UUID, Integer> eligibleScores = new HashMap<>(session.scores());
-            session.disqualifiedPlayers().forEach(eligibleScores::remove);
-            rewards.reward(eligibleScores).forEach(result -> {
-                String name = Bukkit.getOfflinePlayer(result.playerId()).getName();
-                names.put(result.playerId(), name == null ? result.playerId().toString() : name);
-                placements.put(result.playerId(), result.place());
-                if (Bukkit.getPlayer(result.playerId()) == null) {
-                    offlineRewards.put(result.playerId(), result.place());
+            if (completed) {
+                Map<UUID, Integer> eligibleScores = new HashMap<>(session.scores());
+                session.disqualifiedPlayers().forEach(eligibleScores::remove);
+                winners = rewards.reward(eligibleScores);
+                for (var winner : winners) {
+                    placements.put(winner.playerId(), winner.place());
+                    if (Bukkit.getPlayer(winner.playerId()) == null) {
+                        offlineRewards.put(winner.playerId(), winner.place());
+                    }
                 }
-            });
-            for (Map.Entry<UUID, Integer> entry : session.scores().entrySet()) {
-                String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
-                names.putIfAbsent(entry.getKey(), name == null ? entry.getKey().toString() : name);
             }
-            session.disqualifiedPlayers().forEach(playerId -> {
-                String name = Bukkit.getOfflinePlayer(playerId).getName();
-                names.putIfAbsent(playerId, name == null ? playerId.toString() : name);
-            });
+            var participants = new java.util.HashSet<>(session.scores().keySet());
+            participants.addAll(session.disqualifiedPlayers());
+            for (UUID id : participants) {
+                Player online = Bukkit.getPlayer(id);
+                String name = online == null ? Bukkit.getOfflinePlayer(id).getName() : online.getName();
+                // A missing value lets SQLite retain the last known name.
+                if (name != null && !name.isBlank()) names.put(id, name);
+            }
             Map<UUID, Location> pendingReturns = new HashMap<>();
             session.returnLocations().forEach((playerId, location) -> {
                 Player player = Bukkit.getPlayer(playerId);
                 if (player == null || !player.isOnline()) pendingReturns.put(playerId, location);
             });
             storage.completeHunt(session.databaseId(), session.scores(), session.disqualifiedPlayers(), placements, names,
-                    offlineRewards, pendingReturns, true);
-        } else if (session.state() == HuntState.RUNNING && session.databaseId() > 0) {
-            Map<UUID, String> names = new HashMap<>();
-            session.scores().keySet().forEach(playerId -> {
-                String name = Bukkit.getOfflinePlayer(playerId).getName();
-                names.put(playerId, name == null ? playerId.toString() : name);
-            });
-            session.disqualifiedPlayers().forEach(playerId -> {
-                String name = Bukkit.getOfflinePlayer(playerId).getName();
-                names.putIfAbsent(playerId, name == null ? playerId.toString() : name);
-            });
-            Map<UUID, Location> pendingReturns = new HashMap<>();
-            session.returnLocations().forEach((playerId, location) -> {
-                Player player = Bukkit.getPlayer(playerId);
-                if (player == null || !player.isOnline()) pendingReturns.put(playerId, location);
-            });
-            storage.completeHunt(session.databaseId(), session.scores(), session.disqualifiedPlayers(), Map.of(), names,
-                    Map.of(), pendingReturns, false);
+                    offlineRewards, pendingReturns, completed);
+        }
+        try {
+            broadcast("stopped", text("world", world.getName()));
+            if (completed) results.announce(world, session.scores().keySet(), winners, names, offlineRewards.keySet());
+        } catch (RuntimeException ex) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not announce hunt results", ex);
         }
         session.returnLocations().forEach((playerId, location) -> {
             Player player = Bukkit.getPlayer(playerId);
@@ -179,7 +174,6 @@ public final class HuntService {
             else if (!rewardPlayers) reconnects.queueReturn(playerId, location);
         });
         session.reset();
-        broadcast("stopped", text("world", world.getName()));
     }
 
     public boolean join(Player player) {

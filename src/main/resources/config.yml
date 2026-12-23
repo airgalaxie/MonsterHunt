@@ -116,10 +116,24 @@ zone:
   # Optional teleport destination inside the hunt area.
   teleport: ''
 
+# Final standings for completed hunts. Display options never change rewards.
+results:
+  enabled: false
+  audience: ALL # ALL, PARTICIPANTS or WORLD
+  send-to-console: true
+  show-header: true # Includes the world line
+  show-footer: true
+  show-empty: true
+  max-places: 0 # 0 = all rewarded places, including ties
+  offline:
+    display: NAME_WITH_STATUS # NAME, NAME_WITH_STATUS, PLACEHOLDER or HIDE
+
 # Rewards for the highest-ranked players.
 rewards:
   # Maximum number of rewarded places.
   winners: 3
+  offline:
+    notify-on-login: false # Independent of the public standings
   places:
     '1':
       # This place receives a reward only from this score onward.
@@ -196,6 +210,16 @@ messages:
   already-signed-up: '<yellow>Du bist bereits angemeldet.</yellow>'
   too-late: '<red>Eine Anmeldung ist jetzt nicht möglich.</red>'
   started: '<green>Die Monsterjagd in <world> hat begonnen!</green>'
+  results-header: '<gold><bold>━━━ MonsterHunt Ergebnisse ━━━</bold></gold>'
+  results-world: '<gray>Welt: <white><world></white></gray>'
+  results-entry: '<yellow><place>.</yellow> <white><player></white><status> <gray>–</gray> <green><points> Punkte</green>'
+  # Optional overrides: results-first, results-second, results-third
+  results-offline-status: ' <gray>(Offline)</gray>'
+  results-offline-placeholder: '<gray>Spieler offline</gray>'
+  results-unknown-player: '<gray>Unbekannter Spieler</gray>'
+  results-empty: '<gray>Keine Spieler haben sich für eine Platzierung qualifiziert.</gray>'
+  results-footer: '<gold>━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>'
+  offline-reward: '<green>Deine ausstehende Belohnung für Platz <place> wurde verarbeitet.</green>'
   stopped: '<yellow>Die Monsterjagd in <world> ist beendet.</yellow>'
   not-enough-players: '<yellow>Die Monsterjagd findet wegen zu weniger Teilnehmer nicht statt.</yellow>'
   score: '<gray><mob>: <green>+<points></green> Punkte, Gesamt: <total></gray>'

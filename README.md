@@ -122,6 +122,44 @@ the final results once. The return teleport and, where applicable, a winner's
 reward are recorded as pending actions in SQLite and processed on the player's
 next login. The final results are not recalculated when the player reconnects.
 
+## Final standings and offline rewards
+
+Both standings and login notices are off by default. Merge the following keys
+into your config, keeping the existing reward definitions under `rewards`.
+
+```yaml
+results:
+  enabled: true
+  audience: PARTICIPANTS
+  send-to-console: true
+  show-header: true
+  show-footer: true
+  show-empty: true
+  max-places: 0
+  offline:
+    display: NAME_WITH_STATUS
+
+rewards:
+  offline:
+    notify-on-login: true
+```
+
+Results follow the end message after a scored hunt (including `/huntstop`).
+Choose `ALL` (default), `PARTICIPANTS` or `WORLD` for the online audience.
+Console output is independent of `messages.send-to-console`. The header includes
+the world. A limit of 0 shows every rewarded place. Ties share a place and
+are ordered by name. Minimum scores and disqualifications apply as usual.
+
+Offline display supports `NAME`, `NAME_WITH_STATUS`, `PLACEHOLDER` and `HIDE`.
+Hidden entries never change the ranks or the pending rewards. If all winners
+are hidden, the list stays silent. The empty message is for hunts without
+qualifying winners. Missing names fall back to SQLite and then a neutral label.
+Customize `messages.results-entry` with `<place>`, `<player>`, `<points>`,
+`<status>` and `<world>`. Optional `results-first`, `results-second` and
+`results-third` keys under `messages` override individual lines.
+Login notices are independent of public results and follow processing of
+each queued reward using the current reward configuration.
+
 ## Versioning
 
 Java, Paper, and test versions are managed centrally in
@@ -278,6 +316,49 @@ einmalig in die Endwertung einbezogen. Rückteleport und gegebenenfalls eine
 Gewinnerbelohnung werden als ausstehende Aktionen in SQLite vorgemerkt und erst
 beim nächsten Login ausgeführt. Die Endwertung wird beim Reconnect nicht neu
 berechnet.
+
+### Endergebnisse und Offline-Belohnungen
+
+Ergebnisliste und Login-Hinweise sind standardmäßig deaktiviert. Ergänze die
+Schlüssel in deiner Konfiguration und behalte die vorhandenen Belohnungen
+unter `rewards` bei.
+
+```yaml
+results:
+  enabled: true
+  audience: PARTICIPANTS
+  send-to-console: true
+  show-header: true
+  show-footer: true
+  show-empty: true
+  max-places: 0
+  offline:
+    display: NAME_WITH_STATUS
+
+rewards:
+  offline:
+    notify-on-login: true
+```
+
+Nach einer gewerteten Jagd (auch bei `/huntstop`) folgt die Liste auf die
+Endmeldung. Online-Empfänger sind alle Spieler (`ALL`, Standard), Teilnehmer
+(`PARTICIPANTS`) oder Spieler in der Jagdwelt (`WORLD`). Die Konsolenausgabe
+ist unabhängig von `messages.send-to-console`. Der Kopf enthält die Welt.
+Bei 0 werden alle prämierten Plätze angezeigt. Punktgleiche Spieler teilen
+sich einen Platz und erscheinen alphabetisch. Mindestpunkte und
+Disqualifikationen gelten unverändert.
+
+Offline-Spieler erscheinen mit Namen (`NAME`), zusätzlich mit Status
+(`NAME_WITH_STATUS`), mit Ersatztext (`PLACEHOLDER`) oder gar nicht (`HIDE`).
+Ausblenden ändert weder Platzierungen noch ausstehende Belohnungen. Sind alle
+Gewinner ausgeblendet, entfällt die Ausgabe. Die Leermeldung gilt nur, wenn
+sich niemand qualifiziert hat. Bei unbekanntem Namen verwendet das Plugin den
+letzten SQLite-Namen oder einen neutralen Ersatztext.
+Für `messages.results-entry` stehen `<place>`, `<player>`, `<points>`, `<status>`
+und `<world>` zur Verfügung. Unter `messages` können `results-first`,
+`results-second` und `results-third` einzelne Zeilen ersetzen. Der optionale
+Login-Hinweis folgt unabhängig von der Liste auf die Verarbeitung jeder
+vorgemerkten Belohnung mit den aktuell eingestellten Preisen.
 
 ### Versionierung
 

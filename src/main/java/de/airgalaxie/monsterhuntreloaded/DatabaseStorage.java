@@ -248,6 +248,15 @@ public final class DatabaseStorage implements AutoCloseable {
         }
     }
 
+    synchronized String lastName(UUID playerId) {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT last_name FROM players WHERE player_uuid=?")) {
+            statement.setString(1, playerId.toString());
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? result.getString(1) : null;
+            }
+        } catch (SQLException exception) { throw failure("read player name", exception); }
+    }
+
     public synchronized int highScore(UUID playerId) {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT COALESCE(MAX(score),0) FROM hunt_results WHERE player_uuid=?")) {
