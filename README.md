@@ -1,5 +1,7 @@
 # MonsterHuntReloaded
 
+[English server guide](doc/README.md) · [Commands](doc/commands.md) · [Configuration](doc/configuration.md)
+
 English | [Deutsch](#deutsch)
 
 MonsterHuntReloaded is a modernized Paper version of the classic
