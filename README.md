@@ -61,7 +61,10 @@ Choose `CHAT` (default), `BOSSBAR` for native Adventure bars, or `CMI`.
 Set `only-on-leader-change` to `true` to announce the first lead, overtakes
 and broken ties only. Chat uses `messages.lead` with the prefix. Bars use
 `messages.lead-bossbar` with `<player>` and `<points>` and no prefix.
-Durations are whole seconds from 1 to 300. Native bars update per hunt,
+Native bars accept 1–300 whole seconds. CMI accepts a configured value
+of 0.05–300 seconds in this plugin. The plugin passes fractions such as
+`0.2` directly to CMI. Use `1` if your CMI version requires whole seconds.
+Native bars update per hunt,
 count down in server ticks and disappear when the hunt ends.
 
 CMI receives plain text via `cmi bossbarmsg` and manages each named bar
@@ -133,6 +136,8 @@ results:
   audience: PARTICIPANTS
   send-to-console: true
   show-header: true
+  show-world: true
+  align-names: false
   show-footer: true
   show-empty: true
   max-places: 0
@@ -146,8 +151,8 @@ rewards:
 
 Results follow the end message after a scored hunt (including `/huntstop`).
 Choose `ALL` (default), `PARTICIPANTS` or `WORLD` for the online audience.
-Console output is independent of `messages.send-to-console`. The header includes
-the world. A limit of 0 shows every rewarded place. Ties share a place and
+Console output is independent of `messages.send-to-console`. When omitted,
+`results.show-world` follows `results.show-header`. A limit of 0 shows every rewarded place. Ties share a place and
 are ordered by name. Minimum scores and disqualifications apply as usual.
 
 Offline display supports `NAME`, `NAME_WITH_STATUS`, `PLACEHOLDER` and `HIDE`.
@@ -159,6 +164,16 @@ Customize `messages.results-entry` with `<place>`, `<player>`, `<points>`,
 `results-third` keys under `messages` override individual lines.
 Login notices are independent of public results and follow processing of
 each queued reward using the current reward configuration.
+
+## Geistnet example
+
+Merge the keys from [config-geistnet-example.yml](src/main/resources/config-geistnet-example.yml)
+into the existing sections in `config.yml` and restart the server. The example
+is included at the root of the JAR and is never applied automatically.
+It keeps the header, hides the world line and uses the offline placeholder.
+`results.align-names: true` pads the combined `<player><status>` field to at
+least 16 characters. Wider names stay intact. Proportional Minecraft fonts
+can still produce uneven columns.
 
 ## Versioning
 
@@ -253,8 +268,10 @@ Wähle `CHAT` (Standard), `BOSSBAR` für die native Adventure-Anzeige oder `CMI`
 Mit `only-on-leader-change: true` meldet das Plugin nur die erste Führung,
 Überholmanöver und die Auflösung eines Gleichstands an der Spitze. Der Chat
 nutzt `messages.lead` mit Präfix. Beide Balken nutzen `messages.lead-bossbar`
-mit `<player>` und `<points>` ohne Präfix. Die Dauer beträgt 1 bis 300 ganze
-Sekunden. Native Balken werden je Jagd aktualisiert, zählen in Server-Ticks
+mit `<player>` und `<points>` ohne Präfix. Native Balken erlauben 1 bis 300 ganze
+Sekunden. Für CMI akzeptiert das Plugin 0,05 bis 300 Sekunden und übergibt
+Dezimalwerte wie `0.2` direkt. Verwende `1`, falls deine CMI-Version ganze
+Sekunden benötigt. Native Balken werden je Jagd aktualisiert, zählen in Server-Ticks
 herunter und verschwinden bei Jagdende.
 
 CMI erhält Klartext über `cmi bossbarmsg` und verwaltet den benannten Balken
@@ -329,6 +346,8 @@ results:
   audience: PARTICIPANTS
   send-to-console: true
   show-header: true
+  show-world: true
+  align-names: false
   show-footer: true
   show-empty: true
   max-places: 0
@@ -343,7 +362,8 @@ rewards:
 Nach einer gewerteten Jagd (auch bei `/huntstop`) folgt die Liste auf die
 Endmeldung. Online-Empfänger sind alle Spieler (`ALL`, Standard), Teilnehmer
 (`PARTICIPANTS`) oder Spieler in der Jagdwelt (`WORLD`). Die Konsolenausgabe
-ist unabhängig von `messages.send-to-console`. Der Kopf enthält die Welt.
+ist unabhängig von `messages.send-to-console`. Ohne eigenen Wert folgt
+`results.show-world` der Einstellung `results.show-header`.
 Bei 0 werden alle prämierten Plätze angezeigt. Punktgleiche Spieler teilen
 sich einen Platz und erscheinen alphabetisch. Mindestpunkte und
 Disqualifikationen gelten unverändert.
@@ -359,6 +379,17 @@ und `<world>` zur Verfügung. Unter `messages` können `results-first`,
 `results-second` und `results-third` einzelne Zeilen ersetzen. Der optionale
 Login-Hinweis folgt unabhängig von der Liste auf die Verarbeitung jeder
 vorgemerkten Belohnung mit den aktuell eingestellten Preisen.
+
+### Geistnet-Beispiel
+
+Übernimm die Schlüssel aus [config-geistnet-example.yml](src/main/resources/config-geistnet-example.yml)
+in die vorhandenen Abschnitte deiner `config.yml` und starte den Server neu.
+Die Beispieldatei liegt auch im Stammverzeichnis der JAR und wird nie automatisch
+aktiviert. Das Beispiel zeigt die Überschrift ohne Weltzeile und verwendet den
+Offline-Ersatztext. Mit `results.align-names: true` wird das gemeinsame Feld
+`<player><status>` auf mindestens 16 Zeichen aufgefüllt. Längere Namen bleiben
+vollständig sichtbar. Bei proportionaler Minecraft-Schrift können die Spalten
+trotzdem leicht versetzt sein.
 
 ### Versionierung
 

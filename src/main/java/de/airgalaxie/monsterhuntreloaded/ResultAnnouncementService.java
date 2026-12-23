@@ -2,6 +2,7 @@ package de.airgalaxie.monsterhuntreloaded;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
@@ -66,10 +67,8 @@ final class ResultAnnouncementService {
                 .thenComparing(Row::name, String.CASE_INSENSITIVE_ORDER).thenComparing(r -> r.result().playerId()));
         var lines = new ArrayList<Component>();
         var worldTag = text("world", world);
-        if (settings.header()) {
-            lines.add(messages.format("results-header", worldTag));
-            lines.add(messages.format("results-world", worldTag));
-        }
+        if (settings.header()) lines.add(messages.format("results-header", worldTag));
+        if (settings.world()) lines.add(messages.format("results-world", worldTag));
         if (rows.isEmpty()) lines.add(messages.format("results-empty", worldTag));
         for (Row row : rows) {
             int place = row.result().place();
@@ -78,6 +77,17 @@ final class ResultAnnouncementService {
                     : row.name().isEmpty() ? messages.format("results-unknown-player") : Component.text(row.name());
             Component status = row.offline() && settings.offline() == Offline.NAME_WITH_STATUS
                     ? messages.format("results-offline-status") : Component.empty();
+            if (settings.alignNames()) {
+                // Match Geistnet's 16-character column without counting MiniMessage markup.
+                var plain = PlainTextComponentSerializer.plainText();
+                String label = plain.serialize(player) + plain.serialize(status);
+                int padding = 16 - label.codePointCount(0, label.length());
+                if (padding > 0) {
+                    Component spaces = Component.text(" ".repeat(padding));
+                    if (status.equals(Component.empty())) player = player.append(spaces);
+                    else status = status.append(spaces);
+                }
+            }
             String key = switch (place) {
                 case 1 -> "results-first";
                 case 2 -> "results-second";

@@ -123,4 +123,39 @@ class ResultAnnouncementTest {
         assertFalse(settings().enabled());
         assertEquals(1, warnings.size());
     }
+
+    @Test void worldAndHeaderCanBeSelectedIndependently() {
+        config.set("results.show-world", true);
+        assertEquals("Welt: Nether", render(winners, names, Set.of()).getFirst());
+        config.set("results.show-header", true);
+        config.set("results.show-world", false);
+        var lines = render(winners, names, Set.of());
+        assertEquals(4, lines.size());
+        assertFalse(lines.stream().anyMatch(line -> line.contains("Nether")));
+    }
+
+    @Test void alignmentCountsVisibleStatusAndKeepsLongNames() {
+        config.set("results.align-names", true);
+        var lines = render(winners, names, Set.of(first));
+        assertEquals("1. Kai (Offline)    – 20 Punkte", lines.getFirst());
+        assertEquals(lines.getFirst().indexOf("–"), lines.get(1).indexOf("–"));
+        String longName = "LongPlayerName42";
+        assertEquals("1. LongPlayerName42 (Offline) – 20 Punkte",
+                render(winners, Map.of(first, longName), Set.of(first)).getFirst());
+    }
+
+    @Test void geistnetExampleRendersLegacyNamesAndHidesWorld() throws Exception {
+        try (var reader = new InputStreamReader(getClass().getResourceAsStream("/config-geistnet-example.yml"),
+                StandardCharsets.UTF_8)) {
+            var example = new YamlConfiguration();
+            example.load(reader);
+            example.setDefaults(config);
+            config = example;
+        }
+        var lines = render(winners, names, Set.of(second));
+        assertEquals(List.of("=== Monsterhunt final result ===", "1. Kai              20 Punkte",
+                "2. player offline   10 Punkte", "2. Anna             10 Punkte"), lines);
+        assertTrue(warnings.isEmpty());
+        assertEquals(3, config.getInt("rewards.winners"));
+    }
 }

@@ -1,0 +1,41 @@
+# Geistnet example. Merge these keys into config.yml and restart the server.
+# Beispiel zum Ergänzen der config.yml. Bestehende Abschnitte und Preise beibehalten.
+# This file is not loaded automatically.
+hunt:
+  announce-lead: true
+  lead-announcement:
+    type: CMI
+    fallback: BOSSBAR
+    only-on-leader-change: false
+    cmi:
+      duration-seconds: 0.2 # Original Geistnet value. If unsupported by CMI, use 1.
+      color: yellow
+    bossbar:
+      duration-seconds: 5
+      color: YELLOW
+      overlay: PROGRESS
+      countdown: true
+
+results:
+  enabled: true
+  audience: ALL
+  send-to-console: true
+  show-header: true
+  show-world: false
+  show-footer: false
+  show-empty: true
+  align-names: true
+  max-places: 0
+  offline:
+    display: PLACEHOLDER
+
+rewards:
+  offline:
+    notify-on-login: false
+
+messages:
+  lead-bossbar: '<player> führt jetzt mit: <points> Punkten!'
+  results-header: '<gray>=== Monsterhunt final result ===</gray>'
+  results-entry: '<green><place>. <player><status> <points> Punkte</green>'
+  results-offline-placeholder: '<green>player offline</green>'
+  results-empty: '<gray>Keine Gewinner.</gray>'

@@ -153,7 +153,7 @@ class LeadAnnouncementTest {
         config.set(ROOT + "type", "unknown");
         config.set(ROOT + "fallback", "CMI");
         config.set(ROOT + "bossbar.duration-seconds", -2);
-        config.set(ROOT + "cmi.duration-seconds", 0.2);
+        config.set(ROOT + "cmi.duration-seconds", 0.01);
         config.set(ROOT + "bossbar.color", "invalid");
         var settings = LeadAnnouncementSettings.read(config, warnings::add);
         assertEquals(LeadAnnouncementSettings.Mode.CHAT, settings.type());
@@ -162,5 +162,32 @@ class LeadAnnouncementTest {
         assertEquals(5, settings.cmiSeconds());
         assertEquals(BossBar.Color.YELLOW, settings.color());
         assertEquals(5, warnings.size());
+    }
+
+    @Test void geistnetExampleSendsOriginalFractionalDuration() throws Exception {
+        try (var reader = new java.io.InputStreamReader(getClass().getResourceAsStream("/config-geistnet-example.yml"),
+                java.nio.charset.StandardCharsets.UTF_8)) {
+            config.load(reader);
+        }
+        var commands = new ArrayList<String>();
+        var service = new LeadAnnouncementService(LeadAnnouncementSettings.read(config, warnings::add),
+                new Messages(config), () -> audience, commands::add, warnings::add);
+        score(service, 0, 5, 0);
+        assertEquals(List.of("cmi bossbarmsg all -n:mh_" + world
+                + " -t:0.2 -c:yellow Jens führt jetzt mit: 5 Punkten!"), commands);
+        assertTrue(warnings.isEmpty());
+    }
+
+    @Test void invalidCmiTimesFallBackAndNativeTimeStillRequiresIntegers() {
+        for (double invalid : new double[]{0, -1, 300.1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            config.set(ROOT + "cmi.duration-seconds", invalid);
+            assertEquals(5.0, LeadAnnouncementSettings.read(config, warnings::add).cmiSeconds());
+        }
+        config.set(ROOT + "bossbar.duration-seconds", 0.2);
+        config.set(ROOT + "cmi.duration-seconds", 0.05);
+        var settings = LeadAnnouncementSettings.read(config, warnings::add);
+        assertEquals(0.05, settings.cmiSeconds());
+        assertEquals(5, settings.seconds());
+        assertEquals(6, warnings.size());
     }
 }

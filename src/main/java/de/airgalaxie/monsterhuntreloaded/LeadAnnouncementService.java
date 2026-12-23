@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Server;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -100,7 +101,8 @@ final class LeadAnnouncementService {
         String plain = PlainTextComponentSerializer.plainText().serialize(title);
         // Keep user text out of CMI's command options.
         String safe = plain.replaceAll("[\\r\\n]+", " ").replaceAll("(?<!\\S)-", "–");
-        String command = "cmi bossbarmsg all -n:mh_" + world + " -t:" + settings.cmiSeconds()
+        String seconds = BigDecimal.valueOf(settings.cmiSeconds()).stripTrailingZeros().toPlainString();
+        String command = "cmi bossbarmsg all -n:mh_" + world + " -t:" + seconds
                 + " -c:" + settings.cmiColor().name().toLowerCase(Locale.ROOT) + " " + safe;
         try {
             if (cmi.test(command)) return true;

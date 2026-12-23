@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 
 record LeadAnnouncementSettings(boolean enabled, Mode type, Mode fallback, boolean changesOnly,
                                 int seconds, BossBar.Color color, BossBar.Overlay overlay, boolean countdown,
-                                int cmiSeconds, BossBar.Color cmiColor) {
+                                double cmiSeconds, BossBar.Color cmiColor) {
     enum Mode { CHAT, BOSSBAR, CMI }
 
     private static final String ROOT = "hunt.lead-announcement.";
@@ -22,15 +22,24 @@ record LeadAnnouncementSettings(boolean enabled, Mode type, Mode fallback, boole
         return new LeadAnnouncementSettings(config.getBoolean("hunt.announce-lead", true),
                 choice(config, "type", Mode.CHAT, warn), fallback,
                 config.getBoolean(ROOT + "only-on-leader-change", false),
-                duration(config, "bossbar", warn),
+                nativeDuration(config, warn),
                 choice(config, "bossbar.color", BossBar.Color.YELLOW, warn),
                 choice(config, "bossbar.overlay", BossBar.Overlay.PROGRESS, warn),
                 config.getBoolean(ROOT + "bossbar.countdown", true),
-                duration(config, "cmi", warn), choice(config, "cmi.color", BossBar.Color.YELLOW, warn));
+                cmiDuration(config, warn), choice(config, "cmi.color", BossBar.Color.YELLOW, warn));
     }
 
-    private static int duration(ConfigurationSection config, String section, Consumer<String> warn) {
-        String path = ROOT + section + ".duration-seconds";
+    private static double cmiDuration(ConfigurationSection config, Consumer<String> warn) {
+        String path = ROOT + "cmi.duration-seconds";
+        if (!config.contains(path)) return 5;
+        double value = config.getDouble(path);
+        if (value >= 0.05 && value <= 300) return value;
+        warn.accept("Expected 0.05–300 seconds at " + path + ". Using 5.");
+        return 5;
+    }
+
+    private static int nativeDuration(ConfigurationSection config, Consumer<String> warn) {
+        String path = ROOT + "bossbar.duration-seconds";
         if (!config.contains(path)) return 5;
         int value = config.getInt(path);
         if (config.isInt(path) && value >= 1 && value <= 300) return value;

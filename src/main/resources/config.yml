@@ -92,7 +92,7 @@ hunt:
       overlay: PROGRESS # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
       countdown: true
     cmi:
-      duration-seconds: 5 # Whole seconds, 1–300
+      duration-seconds: 5 # 0.05–300 seconds, decimals depend on CMI support
       color: yellow
 
   # Scores only monsters near the highest surface at their position.
@@ -121,7 +121,9 @@ results:
   enabled: false
   audience: ALL # ALL, PARTICIPANTS or WORLD
   send-to-console: true
-  show-header: true # Includes the world line
+  show-header: true
+  # show-world: true # Omit to follow show-header, or set independently
+  align-names: false # Pad player and status to 16 characters, never truncate
   show-footer: true
   show-empty: true
   max-places: 0 # 0 = all rewarded places, including ties
