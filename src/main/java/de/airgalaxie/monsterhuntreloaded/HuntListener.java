@@ -43,6 +43,7 @@ public final class HuntListener implements Listener {
         if (session == null || session.state() != HuntState.RUNNING
                 || !session.worldId().equals(player.getWorld().getUID())) return;
         if (session.disqualify(player.getUniqueId())) {
+            plugin.announcements().invalidate(session.worldId(), player.getUniqueId());
             plugin.messages().send(player, "sleep-disqualified");
         }
     }
@@ -56,6 +57,7 @@ public final class HuntListener implements Listener {
                 int penalty = Math.max(0, Math.min(100,
                         plugin.getConfig().getInt("hunt.death-penalty-percent", 30)));
                 if (session.penalize(victim.getUniqueId(), penalty) >= 0 && penalty > 0) {
+                    plugin.announcements().invalidate(session.worldId(), victim.getUniqueId());
                     plugin.messages().send(victim, "death", text("percent", penalty));
                 }
             }
@@ -86,15 +88,13 @@ public final class HuntListener implements Listener {
         int points = (int) Math.round(base * causeMultiplier(dead));
         if (points <= 0) return;
 
-        int oldLead = session.scores().values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        int previous = session.scores().getOrDefault(killer.getUniqueId(), 0);
         int total = session.addScore(killer.getUniqueId(), points);
         if (total < 0) return;
         plugin.hunts().recordKill(session, killer, entityKey, points);
         plugin.messages().send(killer, "score", text("mob", entityKey), text("points", points), text("total", total));
-        if (plugin.getConfig().getBoolean("hunt.announce-lead", true) && total > oldLead) {
-            plugin.getServer().getOnlinePlayers().forEach(player -> plugin.messages().send(player, "lead",
-                    text("player", killer.getName()), text("points", total)));
-        }
+        plugin.announcements().scored(session.worldId(), session.scores(), killer.getUniqueId(),
+                killer.getName(), previous, total);
     }
 
     private Player resolveKiller(LivingEntity entity) {

@@ -1,6 +1,7 @@
 package de.airgalaxie.monsterhuntreloaded;
 
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -18,6 +19,11 @@ public final class Messages {
         String prefix = config.getString("messages.prefix", "");
         String message = config.getString("messages." + key, "<red>Missing message: " + key + "</red>");
         audience.sendMessage(miniMessage.deserialize(prefix + message, placeholders));
+    }
+
+    Component bossBar(TagResolver... placeholders) {
+        String template = config.getString("messages.lead-bossbar", config.getString("messages.lead", "<player> <points>"));
+        return miniMessage.deserialize(template, placeholders);
     }
 
     public static TagResolver text(String key, Object value) {

@@ -7,6 +7,9 @@ import java.util.List;
 
 public final class MonsterHuntPlugin extends JavaPlugin {
     private Messages messages;
+    private LeadAnnouncementService announcements;
+
+    LeadAnnouncementService announcements() { return announcements; }
     private HighScoreStore highScores;
     private HuntService hunts;
     private DatabaseStorage storage;
@@ -23,6 +26,7 @@ public final class MonsterHuntPlugin extends JavaPlugin {
             return;
         }
         highScores = new HighScoreStore(storage);
+        announcements = LeadAnnouncementService.create(this);
         hunts = new HuntService(this, messages, highScores, storage);
 
         ZoneSelector zoneSelector = new ZoneSelector(this);
@@ -41,6 +45,7 @@ public final class MonsterHuntPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (announcements != null) announcements.clearAll();
         if (hunts != null) hunts.shutdown();
         if (storage != null) try { storage.close(); }
         catch (Exception exception) { getLogger().log(java.util.logging.Level.SEVERE, "Could not close SQLite storage", exception); }

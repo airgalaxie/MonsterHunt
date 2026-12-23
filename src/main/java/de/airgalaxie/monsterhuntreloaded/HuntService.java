@@ -42,6 +42,7 @@ public final class HuntService {
         if (scheduledStart == scheduledEnd) {
             throw new IllegalArgumentException("schedule.start-time and schedule.end-time must be different");
         }
+        plugin.announcements().clearAll();
         sessions.clear();
         List<String> enabled = plugin.getConfig().getStringList("enabled-worlds");
         Collection<World> worlds = enabled.isEmpty() ? Bukkit.getWorlds()
@@ -124,6 +125,7 @@ public final class HuntService {
 
     public void stop(HuntSession session, World world, boolean rewardPlayers) {
         if (session.state() == HuntState.IDLE) return;
+        plugin.announcements().clear(session.worldId());
         if (rewardPlayers && session.state() == HuntState.RUNNING) {
             Map<UUID, Integer> offlineRewards = new HashMap<>();
             Map<UUID, Integer> placements = new HashMap<>();

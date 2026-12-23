@@ -34,6 +34,41 @@ period begins about 72 Minecraft minutes before the hunt starts. Existing
 configurations with numeric tick values must be changed to quoted `HH:mm` values;
 invalid schedule values prevent the plugin from starting.
 
+## Lead announcements
+
+Existing configurations keep server-wide chat announcements on each new high
+score of the current hunt. Set `hunt.announce-lead` to `false` to disable them.
+Merge these keys into your existing `hunt` section and restart the server.
+
+```yaml
+hunt:
+  announce-lead: true
+  lead-announcement:
+    type: CMI
+    fallback: BOSSBAR
+    only-on-leader-change: false
+    bossbar:
+      duration-seconds: 5
+      color: YELLOW
+      overlay: PROGRESS
+      countdown: true
+    cmi:
+      duration-seconds: 5
+      color: yellow
+```
+
+Choose `CHAT` (default), `BOSSBAR` for native Adventure bars, or `CMI`.
+Set `only-on-leader-change` to `true` to announce the first lead, overtakes
+and broken ties only. Chat uses `messages.lead` with the prefix. Bars use
+`messages.lead-bossbar` with `<player>` and `<points>` and no prefix.
+Durations are whole seconds from 1 to 300. Native bars update per hunt,
+count down in server ticks and disappear when the hunt ends.
+
+CMI receives plain text via `cmi bossbarmsg` and manages each named bar
+until its timeout. If CMI is missing or command dispatch fails, the plugin
+uses `fallback` (`BOSSBAR` or `CHAT`). A command accepted by CMI may still
+fail internally without triggering the fallback.
+
 ## Sleeping during a hunt
 
 With the default `hunt.sleep-penalty: DISQUALIFY`, a player who sleeps long
@@ -151,6 +186,43 @@ standardmäßige Anmeldezeit von einer Minute beginnt ungefähr 72 Minecraft-Min
 vor dem Start der Jagd. In vorhandenen Konfigurationen müssen numerische
 Tickwerte durch `HH:mm`-Werte in Anführungszeichen ersetzt werden; bei ungültigen
 Zeitangaben startet das Plugin nicht.
+
+### Führungsmeldungen
+
+Bestehende Konfigurationen melden jeden neuen Höchststand der laufenden Jagd
+serverweit im Chat. Mit `hunt.announce-lead: false` schaltest du die Meldungen
+aus. Ergänze die gewünschten Schlüssel im vorhandenen Abschnitt `hunt` und
+starte den Server neu.
+
+```yaml
+hunt:
+  announce-lead: true
+  lead-announcement:
+    type: CMI
+    fallback: BOSSBAR
+    only-on-leader-change: false
+    bossbar:
+      duration-seconds: 5
+      color: YELLOW
+      overlay: PROGRESS
+      countdown: true
+    cmi:
+      duration-seconds: 5
+      color: yellow
+```
+
+Wähle `CHAT` (Standard), `BOSSBAR` für die native Adventure-Anzeige oder `CMI`.
+Mit `only-on-leader-change: true` meldet das Plugin nur die erste Führung,
+Überholmanöver und die Auflösung eines Gleichstands an der Spitze. Der Chat
+nutzt `messages.lead` mit Präfix. Beide Balken nutzen `messages.lead-bossbar`
+mit `<player>` und `<points>` ohne Präfix. Die Dauer beträgt 1 bis 300 ganze
+Sekunden. Native Balken werden je Jagd aktualisiert, zählen in Server-Ticks
+herunter und verschwinden bei Jagdende.
+
+CMI erhält Klartext über `cmi bossbarmsg` und verwaltet den benannten Balken
+bis zum Ablauf der eingestellten Dauer. Fehlt CMI oder scheitert der Aufruf,
+greift `fallback` (`BOSSBAR` oder `CHAT`). Interne Fehler nach Annahme des
+Befehls durch CMI kann das Plugin nicht erkennen.
 
 ### Schlafen während einer Hunt
 

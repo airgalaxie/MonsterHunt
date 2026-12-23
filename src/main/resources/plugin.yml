@@ -4,7 +4,7 @@ version: '${version}'
 api-version: '${paperApiVersion}'
 description: Configurable nightly monster hunting competitions.
 authors: [matejdro, AirGalaxie]
-softdepend: [Vault]
+softdepend: [Vault, CMI]
 libraries:
   - org.xerial:sqlite-jdbc:3.50.3.0
 commands:
